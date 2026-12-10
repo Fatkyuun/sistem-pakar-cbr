@@ -40,8 +40,14 @@ $jumlahGagal  = $jumlahGagal ?? 0;
           </div>
           <div class="mb-3">
             <label for="password" class="form-label">Kata Sandi</label>
-            <input type="password" class="form-control" id="password" name="password"
-                   autocomplete="current-password" required>
+            <div class="input-group">
+              <input type="password" class="form-control" id="password" name="password"
+                     autocomplete="current-password" required>
+              <button class="btn btn-outline-secondary" type="button" id="togglePassword"
+                      aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">
+                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+              </button>
+            </div>
           </div>
           <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
         </form>
@@ -57,4 +63,22 @@ $jumlahGagal  = $jumlahGagal ?? 0;
     </div>
   </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var btn = document.getElementById('togglePassword');
+  var input = document.getElementById('password');
+  var icon = document.getElementById('togglePasswordIcon');
+  if (!btn || !input || !icon) { return; }
+
+  btn.addEventListener('click', function () {
+    var tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    icon.className = tampil ? 'bi bi-eye-slash' : 'bi bi-eye';
+    btn.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+    btn.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    btn.title = tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+    input.focus();
+  });
+});
+</script>
 <?php require __DIR__ . '/../layouts/footer.php' ?>

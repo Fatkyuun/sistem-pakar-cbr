@@ -17,3 +17,6 @@ logs/
 # Berkas sistem
 .DS_Store
 Thumbs.db
+
+# Dataset CSV lokal (tidak ikut di-push ke GitHub)
+database/*.csv

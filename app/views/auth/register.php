@@ -10,8 +10,8 @@ $old    = $old ?? [];
       <div class="card-body p-4">
         <h1 class="h4 mb-1"><i class="bi bi-person-plus"></i> Daftar Akun Pasien</h1>
         <p class="text-secondary small">
-          Akun terdaftar menyimpan riwayat diagnosa Anda. Fitur "lupa kata sandi" <em>tidak dikerjakan pada versi 1</em>
-          (lihat AGENTS.md) — simpan kata sandi Anda dengan aman.
+          Akun terdaftar menyimpan riwayat diagnosa Anda. Fitur pemulihan lupa kata sandi belum tersedia
+          pada versi ini — simpan kata sandi Anda dengan aman.
         </p>
         <?php if (isset($_SESSION['session_token'])): ?>
           <div class="alert alert-info small" role="alert">

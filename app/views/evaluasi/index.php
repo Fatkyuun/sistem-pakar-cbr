@@ -166,7 +166,7 @@ $rincian  = $evaluasi['rincian_kasus'];
     </table>
   </div>
   <div class="card-footer bg-white small text-secondary py-2">
-    <i class="bi bi-info-circle me-1"></i> Catatan klinis: Ketidaksesuaian kecil antara Bronkitis Akut vs Pneumonia, dan Asma vs PPOK merupakan tumpang-tindih klinis respiratori yang wajar karena kesamaan gejala batuk, sesak, dan mengi. Seluruh kasus yang meleset di Top-1 tetap teridentifikasi pada peringkat Top-3.
+    <i class="bi bi-info-circle me-1"></i> Catatan klinis: Ketidaksesuaian kecil antarpenyakit respiratori (seperti Asma vs PPOK atau Pneumonia vs Influenza) merupakan tumpang-tindih klinis yang wajar karena kesamaan gejala batuk, demam, sesak, dan mengi.<?php if ((int) $evaluasi['total_kasus'] > 0 && (int) $evaluasi['top3_hits'] === (int) $evaluasi['total_kasus']): ?> Seluruh kasus yang meleset di Top-1 tetap teridentifikasi pada peringkat Top-3.<?php endif; ?>
   </div>
 </div>
 
@@ -213,9 +213,15 @@ $rincian  = $evaluasi['rincian_kasus'];
 <!-- ================= 4. RINCIAN PREDIKSI TIAP KASUS ================= -->
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <?php
+    $rentangKasus = $rincian !== []
+        ? ' (' . $rincian[0]['kode_kasus'] . '–' . $rincian[count($rincian) - 1]['kode_kasus'] . ')'
+        : '';
+    $jumlahLatih = max(0, (int) $evaluasi['total_kasus'] - 1);
+    ?>
     <div>
-      <h2 class="h5 fw-semibold mb-0"><i class="bi bi-list-check me-1"></i> Rincian Hasil Pengujian per Kasus (K001–K020)</h2>
-      <div class="small text-secondary">Hasil diagnosa tiap kasus uji saat diuji terhadap 19 kasus lainnya.</div>
+      <h2 class="h5 fw-semibold mb-0"><i class="bi bi-list-check me-1"></i> Rincian Hasil Pengujian per Kasus<?= e($rentangKasus) ?></h2>
+      <div class="small text-secondary">Hasil diagnosa tiap kasus uji saat diuji terhadap <?= e($jumlahLatih) ?> kasus lainnya.</div>
     </div>
   </div>
   <div class="card-body table-responsive">

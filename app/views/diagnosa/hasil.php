@@ -325,7 +325,7 @@ $labelNilai = static function (string $kode, int $nilai) use ($tipePerKode): str
         <div class="card-body">
           <p class="small text-secondary">
             Bagian ini menampilkan proses <em>Case-Based Reasoning</em> secara transparan untuk
-            keperluan pemeriksaan oleh dosen/pakar. Pasien tidak perlu membacanya.
+            keperluan pemeriksaan dan validasi oleh pakar medis. Pasien tidak perlu membacanya.
           </p>
 
           <?php if ($kasusTeratas !== null): ?>
