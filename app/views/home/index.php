@@ -27,8 +27,8 @@ require __DIR__ . '/../layouts/header.php';
             <i class="bi bi-clipboard2-pulse"></i> Mulai Diagnosa <i class="bi bi-arrow-right ms-1"></i>
           </a>
           <?php if ($adalahPakar): ?>
-            <a class="btn spc-btn-outline btn-lg px-4" href="<?= e(url('penyakit')) ?>">
-              <i class="bi bi-hospital"></i> Buka Panel Pakar
+            <a class="btn spc-btn-outline btn-lg px-4" href="<?= e(url('dashboard')) ?>">
+              <i class="bi bi-speedometer2"></i> Buka Panel Pakar
             </a>
           <?php endif; ?>
         <?php else: ?>

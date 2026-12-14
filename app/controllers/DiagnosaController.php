@@ -160,7 +160,12 @@ class DiagnosaController extends Controller
                 $hasilRetrieve['status_cbr'] === 'reuse' && $teratas !== null ? (int) $teratas['id_kasus'] : null
             );
         } catch (Throwable $e) {
-            $this->renderForm($profil, $input, ['Gagal menyimpan hasil diagnosa: ' . $e->getMessage()], $consent);
+            // Detail galat database hanya untuk log server, bukan untuk pasien.
+            error_log('[sistem-pakar-cbr] simpan diagnosa gagal: ' . $e->getMessage());
+            $pesan = env('APP_ENV', 'development') === 'production'
+                ? 'Gagal menyimpan hasil diagnosa. Silakan coba beberapa saat lagi.'
+                : 'Gagal menyimpan hasil diagnosa: ' . $e->getMessage();
+            $this->renderForm($profil, $input, [$pesan], $consent);
             return;
         }
 
@@ -259,6 +264,8 @@ class DiagnosaController extends Controller
             'pemilik'        => $pemilik,
             'penyakitTop'    => $penyakitTop,
             'validasi'       => $validasi,
+            'thresholdReuse'  => (float) pengaturan('threshold_reuse', '0.80'),
+            'thresholdRevise' => (float) pengaturan('threshold_revise', '0.50'),
         ]);
     }
 

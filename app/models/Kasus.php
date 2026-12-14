@@ -103,13 +103,15 @@ class Kasus
        TULIS (create, update, status, delete) — SELALU TRANSAKSI
        ============================================================ */
 
-    /** Kode kasus berikutnya: K001, K002, ... */
+    /** Kode kasus berikutnya: K001, K002, ... (dikunci FOR UPDATE bila dalam transaksi). */
     public function kodeBerikut(?PDO $pdo = null): string
     {
         $pdo = $pdo ?? db();
-        $last = (string) $pdo->query(
-            'SELECT kode_kasus FROM kasus ORDER BY LENGTH(kode_kasus) DESC, kode_kasus DESC LIMIT 1'
-        )->fetchColumn();
+        $sql = 'SELECT kode_kasus FROM kasus ORDER BY LENGTH(kode_kasus) DESC, kode_kasus DESC LIMIT 1';
+        if ($pdo->inTransaction()) {
+            $sql .= ' FOR UPDATE';
+        }
+        $last = (string) $pdo->query($sql)->fetchColumn();
         $n = $last !== '' ? (int) substr($last, 1) : 0;
         return 'K' . str_pad((string) ($n + 1), 3, '0', STR_PAD_LEFT);
     }
@@ -159,9 +161,9 @@ class Kasus
     public function create(array $kasus, array $detail): int
     {
         $pdo = db();
-        $kode = $this->kodeBerikut();
         $pdo->beginTransaction();
         try {
+            $kode = $this->kodeBerikut($pdo);
             $stmt = $pdo->prepare(
                 'INSERT INTO kasus (kode_kasus, id_penyakit, sumber, status, frekuensi_digunakan)
                  VALUES (?, ?, ?, ?, 0)'

@@ -309,8 +309,12 @@ class KasusController extends Controller
             return;
         }
         $ext = strtolower(pathinfo($berkas['name'], PATHINFO_EXTENSION));
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($berkas['tmp_name']);
-        if (!in_array($ext, ['csv', 'txt'], true) || !str_starts_with((string) $mime, 'text/')) {
+        $mime = class_exists('finfo')
+            ? (string) (new finfo(FILEINFO_MIME_TYPE))->file($berkas['tmp_name'])
+            : 'text/csv';
+        $mimeValid = str_starts_with($mime, 'text/')
+            || in_array($mime, ['application/csv', 'application/vnd.ms-excel'], true);
+        if (!in_array($ext, ['csv', 'txt'], true) || !$mimeValid) {
             $this->renderImport(null, ['Berkas harus CSV/teks (.csv atau .txt).']);
             return;
         }
@@ -361,7 +365,7 @@ class KasusController extends Controller
                 continue;
             }
 
-            $kodePenyakit = strtoupper($row[$idxPenyakit] ?? '');
+            $kodePenyakit = strtoupper((string) ($row[$idxPenyakit] ?? ''));
             $penyakit = $this->penyakit->findByKode($kodePenyakit);
             if ($penyakit === null || (int) $penyakit['is_active'] !== 1) {
                 $gagal++;
@@ -373,7 +377,15 @@ class KasusController extends Controller
             $adaGejala = false;
             $valid = true;
             foreach ($kolomGejala as $i => $g) {
-                $nilai = (int) ($row[$i] !== '' && $row[$i] !== null ? round((float) str_replace(',', '.', $row[$i])) : 0);
+                // Baris yang lebih pendek dari header dianggap bernilai 0 (tanpa warning).
+                $sel = (string) ($row[$i] ?? '');
+                if ($sel !== '' && !is_numeric(str_replace(',', '.', $sel))) {
+                    $gagal++;
+                    $catatanGagal[] = ['baris' => $noBaris, 'alasan' => 'Nilai ' . $g['kode_gejala'] . " bukan angka ('{$sel}')."];
+                    $valid = false;
+                    break;
+                }
+                $nilai = $sel !== '' ? (int) round((float) str_replace(',', '.', $sel)) : 0;
                 if ($nilai < 0 || $nilai > 3) {
                     $gagal++;
                     $catatanGagal[] = ['baris' => $noBaris, 'alasan' => 'Nilai ' . $g['kode_gejala'] . ' di luar 0-3.'];

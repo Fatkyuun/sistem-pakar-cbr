@@ -15,11 +15,16 @@ require __DIR__ . '/../layouts/header.php';
 $similarity = $d['similarity_tertinggi'] !== null ? (float) $d['similarity_tertinggi'] : null;
 $persen = $similarity !== null ? $similarity * 100 : null;
 
+// Label kemiripan mengikuti ambang batas di tabel pengaturan (AGENTS.md:
+// ambang tidak boleh di-hardcode). Dikirim dari DiagnosaController.
+$ambangReuse  = (float) ($thresholdReuse ?? pengaturan('threshold_reuse', '0.80'));
+$ambangRevise = (float) ($thresholdRevise ?? pengaturan('threshold_revise', '0.50'));
+
 if ($similarity === null) {
     $keyakinan = ['label' => 'Belum ada data', 'class' => 'secondary'];
-} elseif ($similarity >= 0.80) {
+} elseif ($similarity >= $ambangReuse) {
     $keyakinan = ['label' => 'Sangat mirip', 'class' => 'success'];
-} elseif ($similarity >= 0.60) {
+} elseif ($similarity >= $ambangRevise) {
     $keyakinan = ['label' => 'Cukup mirip', 'class' => 'warning'];
 } else {
     $keyakinan = ['label' => 'Kurang mirip', 'class' => 'danger'];

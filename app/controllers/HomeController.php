@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 /**
  * app/controllers/HomeController.php — beranda publik.
- * Formulir diagnosa sendiri baru di Fase 3 (kerjakan per fase, AGENTS.md).
  */
 class HomeController extends Controller
 {

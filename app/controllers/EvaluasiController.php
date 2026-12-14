@@ -5,7 +5,7 @@ declare(strict_types=1);
  * app/controllers/EvaluasiController.php — evaluasi akurasi sistem CBR (PRD 1.3).
  *
  * Menghitung dan menyajikan pengujian Leave-One-Out Cross Validation (LOOCV)
- * atas 20 kasus aktif untuk mengukur Top-1 Accuracy, Top-3 Accuracy,
+ * atas seluruh kasus aktif untuk mengukur Top-1 Accuracy, Top-3 Accuracy,
  * Confusion Matrix per penyakit, serta metrik Precision, Recall, dan F1-Score.
  */
 class EvaluasiController extends Controller

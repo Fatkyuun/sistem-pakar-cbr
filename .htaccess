@@ -9,8 +9,12 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Blokir folder internal aplikasi (tak boleh dilayani web)
-  RewriteRule ^(app|config|tests|docs)(/|$) - [F,L]
+  # Blokir folder internal aplikasi (tak boleh dilayani web), termasuk
+  # database/ (skrip setup, seed, dataset CSV) dan vendor/ (Composer).
+  RewriteRule ^(app|config|tests|docs|database|vendor)(/|$) - [F,L]
+
+  # Blokir berkas/folder tersembunyi (.git, .env, .phpunit.cache, dsb.)
+  RewriteRule (^|/)\. - [F,L]
 
   # Berkas nyata (mis. robots.txt) dilayani apa adanya; semua request lain
   # masuk lewat front controller. Aset selalu ditulis /public/css/... dsb
@@ -20,6 +24,6 @@
 </IfModule>
 
 # Lindungi berkas kerja/kredensial agar tidak bisa diunduh langsung
-<FilesMatch "(^\.env|\.sql$|\.md$|composer\.json$|composer\.lock$|phpunit\.xml(\.dist)?$)">
+<FilesMatch "(^\.env|\.sql$|\.md$|\.csv$|\.phar$|composer\.json$|composer\.lock$|phpunit\.xml(\.dist)?$)">
   Require all denied
 </FilesMatch>

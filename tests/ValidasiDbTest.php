@@ -26,6 +26,9 @@ final class ValidasiDbTest extends TestCase
 
     protected function setUp(): void
     {
+        if (!db_tersedia()) {
+            self::markTestSkipped('Database tidak tersedia (jalankan MySQL Laragon dan impor schema.sql).');
+        }
         $this->pdo = db();
         $this->pdo->beginTransaction();
 

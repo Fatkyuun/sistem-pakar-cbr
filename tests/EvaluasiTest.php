@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
  * Menguji CBREngine::evaluasiLOOCV():
  *   - integritas struktur hasil evaluasi (metrik utama, confusion matrix, metrik per penyakit, rincian kasus),
  *   - konsistensi matematika:
- *       * total kasus = 20,
+ *       * total kasus >= 2 (basis kasus aktif; di-skip bila database belum di-seed),
  *       * top-3 accuracy >= top-1 accuracy,
  *       * total sel confusion matrix = total kasus,
  *       * jumlah support per penyakit = total kasus,
@@ -21,6 +21,9 @@ final class EvaluasiTest extends TestCase
 
     protected function setUp(): void
     {
+        if (!db_tersedia()) {
+            self::markTestSkipped('Database tidak tersedia (jalankan MySQL Laragon dan impor schema.sql).');
+        }
         $this->engine = new CBREngine();
     }
 
@@ -30,11 +33,17 @@ final class EvaluasiTest extends TestCase
 
         // 1. Verifikasi metrik agregat
         self::assertIsArray($hasil);
-        self::assertSame(20, $hasil['total_kasus'], 'Evaluasi LOOCV harus memproses 20 kasus aktif.');
+        $totalKasus = $hasil['total_kasus'];
+        if ($totalKasus < 2) {
+            self::markTestSkipped('Basis kasus aktif kurang dari 2 baris (jalankan setup_init.php --with-cases).');
+        }
+
+        self::assertGreaterThanOrEqual(2, $totalKasus);
+        self::assertContains($hasil['metode'], CBREngine::METODE_VALID);
         self::assertGreaterThanOrEqual(0, $hasil['top1_hits']);
-        self::assertLessThanOrEqual(20, $hasil['top1_hits']);
+        self::assertLessThanOrEqual($totalKasus, $hasil['top1_hits']);
         self::assertGreaterThanOrEqual(0, $hasil['top3_hits']);
-        self::assertLessThanOrEqual(20, $hasil['top3_hits']);
+        self::assertLessThanOrEqual($totalKasus, $hasil['top3_hits']);
 
         // Top-3 accuracy secara matematis harus >= Top-1 accuracy
         self::assertGreaterThanOrEqual(
@@ -62,7 +71,7 @@ final class EvaluasiTest extends TestCase
                 $totalSelMatrix += $count;
             }
         }
-        self::assertSame(20, $totalSelMatrix, 'Jumlah seluruh elemen pada Confusion Matrix harus sama dengan total kasus (20).');
+        self::assertSame($totalKasus, $totalSelMatrix, 'Jumlah seluruh elemen pada Confusion Matrix harus sama dengan total kasus.');
 
         // 3. Verifikasi Metrik per Penyakit
         self::assertIsArray($hasil['metrik_penyakit']);
@@ -87,10 +96,10 @@ final class EvaluasiTest extends TestCase
 
             $totalSupport += $m['support'];
         }
-        self::assertSame(20, $totalSupport, 'Total support per penyakit harus berjumlah 20.');
+        self::assertSame($totalKasus, $totalSupport, 'Total support per penyakit harus sama dengan total kasus.');
 
         // 4. Verifikasi Rincian per Kasus
-        self::assertCount(20, $hasil['rincian_kasus']);
+        self::assertCount($totalKasus, $hasil['rincian_kasus']);
         foreach ($hasil['rincian_kasus'] as $r) {
             self::assertNotEmpty($r['kode_kasus']);
             self::assertNotEmpty($r['kode_aktual']);

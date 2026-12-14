@@ -14,6 +14,8 @@ $rincian  = $evaluasi['rincian_kasus'];
     <h1 class="h3 fw-semibold mb-1">Evaluasi Akurasi CBR (LOOCV)</h1>
     <p class="text-secondary mb-0 small">
       Uji validasi silang <em>Leave-One-Out Cross Validation</em> (PRD Bagian 1.3) pada basis kasus aktif tanpa bias hafalan.
+      Metode similarity: <strong><?= e(($evaluasi['metode'] ?? 'nearest_neighbor') === 'jaccard' ? 'Weighted Jaccard' : 'Nearest Neighbor terbobot') ?></strong>
+      (mengikuti halaman Pengaturan CBR).
     </p>
   </div>
   <div>
@@ -290,12 +292,28 @@ $rincian  = $evaluasi['rincian_kasus'];
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   if (window.DataTable) {
-    new DataTable('#tabelRincianEvaluasi', {
-      language: {
-        url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/id.json'
-      },
+    new window.DataTable('#tabelRincianEvaluasi', {
       pageLength: 10,
-      order: [[0, 'asc']]
+      lengthMenu: [10, 25, 50, 100],
+      order: [[0, 'asc']],
+      autoWidth: false,
+      language: {
+        search: 'Cari:',
+        searchPlaceholder: 'ketik untuk mencari...',
+        lengthMenu: 'Tampilkan _MENU_ baris per halaman',
+        info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ baris',
+        infoEmpty: 'Tidak ada data untuk ditampilkan',
+        infoFiltered: '(disaring dari _MAX_ total baris)',
+        emptyTable: 'Belum ada data evaluasi',
+        zeroRecords: 'Tidak ada kasus yang cocok dengan pencarian',
+        processing: 'Memproses...',
+        paginate: {
+          first: 'Pertama',
+          last: 'Terakhir',
+          next: 'Berikutnya',
+          previous: 'Sebelumnya'
+        }
+      }
     });
   }
 });

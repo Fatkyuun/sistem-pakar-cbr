@@ -6,7 +6,6 @@
          cacheDirectory=".phpunit.cache">
   <testsuites>
     <testsuite name="CBR">
-      <!-- Uji CBREngine ditulis pada Fase 3 sesuai AGENTS.md -->
       <directory>tests</directory>
     </testsuite>
   </testsuites>

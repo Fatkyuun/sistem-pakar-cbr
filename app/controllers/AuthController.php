@@ -37,8 +37,8 @@ class AuthController extends Controller
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             csrf_check();
-            $email = trim((string) ($_POST['email'] ?? ''));
-            $pass  = (string) ($_POST['password'] ?? '');
+            $email = trim(self::inputTeks($_POST, 'email'));
+            $pass  = self::inputTeks($_POST, 'password');
             $old   = ['email' => $email];
 
             [$jumlahGagal, $sisaMenit] = $this->infoRateLimit();
@@ -168,13 +168,13 @@ class AuthController extends Controller
             csrf_check();
 
             $old = [
-                'nama'          => trim((string) ($_POST['nama'] ?? '')),
-                'email'         => trim((string) ($_POST['email'] ?? '')),
-                'tanggal_lahir' => (string) ($_POST['tanggal_lahir'] ?? ''),
-                'jenis_kelamin' => (string) ($_POST['jenis_kelamin'] ?? ''),
+                'nama'          => trim(self::inputTeks($_POST, 'nama')),
+                'email'         => trim(self::inputTeks($_POST, 'email')),
+                'tanggal_lahir' => self::inputTeks($_POST, 'tanggal_lahir'),
+                'jenis_kelamin' => self::inputTeks($_POST, 'jenis_kelamin'),
             ];
-            $password   = (string) ($_POST['password'] ?? '');
-            $konfirmasi = (string) ($_POST['password_confirm'] ?? '');
+            $password   = self::inputTeks($_POST, 'password');
+            $konfirmasi = self::inputTeks($_POST, 'password_confirm');
 
             if ($old['nama'] === '' || mb_strlen($old['nama']) > 100) {
                 $errors[] = 'Nama wajib diisi (maksimal 100 karakter).';

@@ -17,20 +17,22 @@ declare(strict_types=1);
  * Cara memakai (dari root proyek):
  *     php database/setup_init.php               (master data saja)
  *     php database/setup_init.php --with-cases  (+ 20 kasus DUMMY)
- * Skrip ini berjalan di CLI maupun browser; setelah selesai, disarankan
- * dihapus dari server produksi.
+ * Skrip ini HANYA berjalan lewat CLI (terminal). Akses lewat browser
+ * ditolak karena skrip ini membuat akun admin dan menampilkan kata
+ * sandinya; folder database/ juga diblokir di .htaccess.
  */
 
-$isCli = PHP_SAPI === 'cli';
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Skrip ini hanya boleh dijalankan dari terminal: php database/setup_init.php');
+}
 
 /* Bendera --with-cases (Fase 2): masukkan kasus DUMMY dari seed_kasus.sql. */
-$withCases = $isCli
-    ? in_array('--with-cases', $_SERVER['argv'] ?? [], true)
-    : !empty($_GET['with_cases']);
+$withCases = in_array('--with-cases', $_SERVER['argv'] ?? [], true);
 
-/* Helper printer yang ramah CLI maupun browser. */
-$print = static function (string $msg = '') use ($isCli): void {
-    echo $isCli ? $msg . PHP_EOL : '<p>' . htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') . '</p>';
+/* Helper printer CLI. */
+$print = static function (string $msg = ''): void {
+    echo $msg . PHP_EOL;
 };
 
 $print('=== setup_init.php — penyiapan awal sistem_pakar_cbr (Fase 1) ===');
@@ -128,7 +130,6 @@ $buatAkun = static function (string $nama, string $email, string $role) use ($pd
         $sandi .= $kumpulan[random_int(0, strlen($kumpulan) - 1)];
     }
 
-    $id = (int) db()->lastInsertId();
     $ins = $pdo->prepare(
         'INSERT INTO users (nama, email, password_hash, role, is_active) VALUES (?, ?, ?, ?, 1)'
     );
@@ -150,4 +151,4 @@ $print('');
 $print('Selesai. Langkah berikutnya:');
 $print('  1. Buka http://sistem-pakar-cbr.test (atau http://localhost/sistem-pakar-cbr).');
 $print('  2. Login dengan salah satu akun di atas → panel pakar/admin Master Penyakit & Gejala.');
-$print('  3. Simpan kredensial di tempat aman dan hapus setup_init.php dari server produksi.');
+$print('  3. Simpan kredensial di tempat aman.');

@@ -80,6 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
       input.type = tampil ? 'text' : 'password';
       icon.className = tampil ? 'bi bi-eye-slash' : 'bi bi-eye';
       btn.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+      btn.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
       btn.title = tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
       input.focus();
     });

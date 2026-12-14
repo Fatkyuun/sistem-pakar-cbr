@@ -50,13 +50,25 @@ $errors = $errors ?? [];
           <div class="row g-2">
             <div class="col-md-6">
               <label class="form-label" for="password">Kata sandi</label>
-              <input type="password" class="form-control" id="password" name="password" minlength="8" required
-                     autocomplete="new-password">
+              <div class="input-group">
+                <input type="password" class="form-control" id="password" name="password" minlength="8" required
+                       autocomplete="new-password">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password"
+                        aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
             </div>
             <div class="col-md-6">
               <label class="form-label" for="password_confirm">Ulangi kata sandi</label>
-              <input type="password" class="form-control" id="password_confirm" name="password_confirm"
-                     minlength="8" required autocomplete="new-password">
+              <div class="input-group">
+                <input type="password" class="form-control" id="password_confirm" name="password_confirm"
+                       minlength="8" required autocomplete="new-password">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password_confirm"
+                        aria-label="Tampilkan ulangi kata sandi" aria-pressed="false" title="Tampilkan kata sandi">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
             </div>
           </div>
           <div class="form-text mb-3">Minimal 8 karakter. Kata sandi disimpan sebagai hash.</div>
@@ -70,4 +82,22 @@ $errors = $errors ?? [];
     </div>
   </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('button[data-toggle-password]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.dataset.togglePassword);
+      var icon = btn.querySelector('i');
+      if (!input || !icon) { return; }
+      var tampil = input.type === 'password';
+      input.type = tampil ? 'text' : 'password';
+      icon.className = tampil ? 'bi bi-eye-slash' : 'bi bi-eye';
+      btn.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+      btn.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      btn.title = tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+      input.focus();
+    });
+  });
+});
+</script>
 <?php require __DIR__ . '/../layouts/admin_footer.php' ?>

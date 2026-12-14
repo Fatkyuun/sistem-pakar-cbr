@@ -566,6 +566,9 @@ class CBREngine
      * Evaluasi akurasi sistem CBR dengan metode Leave-One-Out Cross Validation (LOOCV).
      *
      * Setiap kasus aktif k diuji terhadap basis kasus yang tersisa (N - 1 kasus).
+     * Basis kasus, penyakit aktif, dan metode similarity SAMA dengan retrieve()
+     * (kasus aktif berpenyakit aktif; metode dari tabel pengaturan), sehingga
+     * hasil evaluasi mencerminkan perilaku sistem yang sebenarnya.
      * Menghitung:
      *   - Top-1 Accuracy (% kecocokan penyakit peringkat pertama, target PRD >= 85%)
      *   - Top-3 Accuracy (% penyakit aktual berada di 3 peringkat teratas, target PRD >= 95%)
@@ -597,6 +600,11 @@ class CBREngine
         $pdo = $pdo ?? db();
         $meta = $this->metaAktif();
 
+        $metode = (string) pengaturan('metode_similarity', 'nearest_neighbor');
+        if (!in_array($metode, self::METODE_VALID, true)) {
+            $metode = 'nearest_neighbor';
+        }
+
         // 1. Ambil master penyakit aktif
         $stmtP = $pdo->query(
             "SELECT id_penyakit, kode_penyakit, nama_penyakit, tingkat_urgensi
@@ -614,13 +622,14 @@ class CBREngine
             ];
         }
 
-        // 2. Ambil seluruh kasus aktif beserta vektor gejalanya
+        // 2. Ambil seluruh kasus aktif (berpenyakit aktif) beserta vektor gejalanya
         $stmtK = $pdo->query(
             "SELECT k.id_kasus, k.kode_kasus, k.id_penyakit,
                     dk.id_gejala, dk.nilai
              FROM kasus k
+             JOIN penyakit p      ON p.id_penyakit = k.id_penyakit
              JOIN detail_kasus dk ON dk.id_kasus = k.id_kasus
-             WHERE k.status = 'aktif'
+             WHERE k.status = 'aktif' AND p.is_active = 1
              ORDER BY k.id_kasus ASC, dk.id_gejala ASC"
         );
 
@@ -651,6 +660,7 @@ class CBREngine
                 'memenuhi_target_top1' => false,
                 'memenuhi_target_top3' => false,
                 'rata_similarity'      => 0.0,
+                'metode'               => $metode,
                 'daftar_penyakit'      => $penyakitMap,
                 'confusion_matrix'     => [],
                 'metrik_penyakit'      => [],
@@ -685,10 +695,10 @@ class CBREngine
                 $trainCases[] = $trainCase;
             }
 
-            // Hitung similarity terbobot ke setiap kasus latih
+            // Hitung similarity ke setiap kasus latih (metode sesuai pengaturan)
             $scores = [];
             foreach ($trainCases as $tc) {
-                $sim = self::similarityTerbobot($testCase['gejala'], $tc['gejala'], $meta);
+                $sim = self::hitung($metode, $testCase['gejala'], $tc['gejala'], $meta);
                 $scores[] = [
                     'id_kasus'    => $tc['id_kasus'],
                     'kode_kasus'  => $tc['kode_kasus'],
@@ -697,8 +707,9 @@ class CBREngine
                 ];
             }
 
-            // Urutkan skor tertinggi
-            usort($scores, static fn (array $a, array $b): int => $b['similarity'] <=> $a['similarity']);
+            // Urutkan skor tertinggi (seri: kode kasus, sama seperti topKKasus)
+            usort($scores, static fn (array $a, array $b): int =>
+                ($b['similarity'] <=> $a['similarity']) ?: strcmp($a['kode_kasus'], $b['kode_kasus']));
 
             // Agregasi penyakit: ambil similarity tertinggi per jenis penyakit
             $agregasi = [];
@@ -821,6 +832,7 @@ class CBREngine
             'memenuhi_target_top1' => ($top1Acc >= 0.85),
             'memenuhi_target_top3' => ($top3Acc >= 0.95),
             'rata_similarity'      => $avgSim,
+            'metode'               => $metode,
             'daftar_penyakit'      => $penyakitMap,
             'confusion_matrix'     => $matrix,
             'metrik_penyakit'      => $metrikPenyakit,

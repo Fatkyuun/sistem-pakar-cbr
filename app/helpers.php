@@ -95,7 +95,7 @@ function csrf_field(): string
  */
 function csrf_check(): void
 {
-    $sent = (string) ($_POST['csrf_token'] ?? '');
+    $sent = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '';
     if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
         log_aktivitas('csrf_gagal');
         http_response_code(403);

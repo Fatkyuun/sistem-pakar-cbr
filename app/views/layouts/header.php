@@ -37,7 +37,7 @@ $user = current_user();
           <li class="nav-item"><a class="nav-link" href="<?= e(url('riwayat')) ?>">Riwayat Saya</a></li>
         <?php endif; ?>
         <?php if ($user && in_array($user['role'], ['pakar', 'admin'], true)): ?>
-          <li class="nav-item"><a class="nav-link" href="<?= e(url('penyakit')) ?>">Panel Pakar</a></li>
+          <li class="nav-item"><a class="nav-link" href="<?= e(url('dashboard')) ?>">Panel Pakar</a></li>
         <?php endif; ?>
       </ul>
       <ul class="navbar-nav align-items-lg-center gap-2">

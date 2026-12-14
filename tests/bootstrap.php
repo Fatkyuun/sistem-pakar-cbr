@@ -7,10 +7,6 @@ declare(strict_types=1);
  * Menyiapkan autoloader sederhana (Controller, Model, Service)
  * sehingga kelas bisa dipakai dalam uji tanpa antarmuka web.
  *
- * Catatan AGENTS.md: uji PHPUnit yang WAJIB adalah untuk CBREngine
- * (di app/services/, Fase 3), bukan uji antarmuka. File uji CBR
- * akan ditambahkan pada Fase 3.
- *
  * Konvensi pengujian: framework diuji dengan data DUMMY dari
  * database/seed.sql, tidak pernah data medis sungguhan.
  */
@@ -31,3 +27,22 @@ spl_autoload_register(static function (string $class): void {
         }
     }
 });
+
+/**
+ * Apakah database uji bisa dihubungi? Uji integrasi (ValidasiDbTest,
+ * EvaluasiTest) memanggil ini lalu markTestSkipped() bila MySQL belum
+ * berjalan, sehingga uji murni CBREngine tetap bisa dijalankan.
+ */
+function db_tersedia(): bool
+{
+    static $hasil = null;
+    if ($hasil === null) {
+        try {
+            db()->query('SELECT 1 FROM kasus LIMIT 1');
+            $hasil = true;
+        } catch (Throwable $e) {
+            $hasil = false;
+        }
+    }
+    return $hasil;
+}

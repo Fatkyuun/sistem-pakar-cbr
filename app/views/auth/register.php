@@ -40,12 +40,12 @@ $old    = $old ?? [];
                      maxlength="120" required>
               <div class="form-text">Email wajib unik dan tidak pernah dibagikan.</div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
               <input type="date" class="form-control" id="tanggal_lahir" name="tanggal_lahir"
                      value="<?= e($old['tanggal_lahir'] ?? '') ?>">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <label for="jenis_kelamin" class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
               <select class="form-select" id="jenis_kelamin" name="jenis_kelamin" required>
                 <option value="">— pilih —</option>
@@ -53,16 +53,28 @@ $old    = $old ?? [];
                 <option value="P" <?= isset($old['jenis_kelamin']) && $old['jenis_kelamin'] === 'P' ? 'selected' : '' ?>>Perempuan</option>
               </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <label for="password" class="form-label">Kata Sandi <span class="text-danger">*</span></label>
-              <input type="password" class="form-control" id="password" name="password"
-                     minlength="8" autocomplete="new-password" required>
+              <div class="input-group">
+                <input type="password" class="form-control" id="password" name="password"
+                       minlength="8" autocomplete="new-password" required>
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password"
+                        aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
               <div class="form-text">Minimal 8 karakter.</div>
             </div>
-            <div class="col-12">
+            <div class="col-md-6">
               <label for="password_confirm" class="form-label">Ulangi Kata Sandi <span class="text-danger">*</span></label>
-              <input type="password" class="form-control" id="password_confirm" name="password_confirm"
-                     minlength="8" autocomplete="new-password" required>
+              <div class="input-group">
+                <input type="password" class="form-control" id="password_confirm" name="password_confirm"
+                       minlength="8" autocomplete="new-password" required>
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password_confirm"
+                        aria-label="Tampilkan ulangi kata sandi" aria-pressed="false" title="Tampilkan kata sandi">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
             </div>
           </div>
           <div class="alert alert-info small mt-3 mb-3" role="alert">
@@ -79,4 +91,22 @@ $old    = $old ?? [];
     </div>
   </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('button[data-toggle-password]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.dataset.togglePassword);
+      var icon = btn.querySelector('i');
+      if (!input || !icon) { return; }
+      var tampil = input.type === 'password';
+      input.type = tampil ? 'text' : 'password';
+      icon.className = tampil ? 'bi bi-eye-slash' : 'bi bi-eye';
+      btn.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+      btn.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      btn.title = tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+      input.focus();
+    });
+  });
+});
+</script>
 <?php require __DIR__ . '/../layouts/footer.php' ?>
